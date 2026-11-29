@@ -231,7 +231,7 @@ is worse than silence.
 
 Whenever any of the last four sections has an item: write the complete formatted message ending with
 the status token, **then** call `AskUserQuestion` — several sequential calls if there are more items
-than one call holds. Actions go in as a multiselect, a single action should be a single select; me ticking a box means I have finished that task.
+than one call holds. Actions go in as a multiselect, a single action should be a single select where it must choose one option; me ticking a box means I have finished that task. But any time you need an action from me it must be a menu (AskUserQuestion), not just chat.
 Don't write a second formatted report once I answer, just carry on with the work.
 
 ## Message-ending status token (for cc-notify)
