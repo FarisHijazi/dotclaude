@@ -10,6 +10,14 @@ import sys
 
 OPS = {";", "&&", "||", "|", "&", "(", ")", "\n", "|&", ";;"}
 WRAPPERS = {"sudo", "nohup", "env", "command", "exec", "builtin", "time", "nice", "ionice", "doas"}
+KILLWORD = re.compile(r"\b(kill|pkill|killall)\b")
+DYNAMIC = "a kill-related command name held in a variable"
+RAW = [
+    (re.compile(r"\b(os|process)\.kill\(\s*(?!\d+\s*[,)])"), "os.kill/process.kill with a computed PID"),
+    (re.compile(r"\bkillpg\b"), "killpg signals a whole process group"),
+    (re.compile(r"\bpsutil\b.*\.(kill|terminate)\("), "psutil kill/terminate"),
+]
+KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "!", "{", "}", "done", "fi"}
 SHELLS = {"ssh", "bash", "sh", "zsh", "dash", "eval", "su", "watch", "tmux", "xargs"}
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1[ \t]*(?=\n|$)", re.S)
 SIG = re.compile(r"^-(\d+|[A-Za-z][A-Za-z0-9+]*)$")
@@ -41,7 +49,7 @@ def problems(cmd, depth=0):
     found, seg = [], []
     for t in toks + [";"]:
         if t in OPS or set(t) <= set(";&|()"):
-            found += check(seg)
+            found += [p for p in check(seg) if p != DYNAMIC or KILLWORD.search(cmd)]
             if {w.rsplit("/", 1)[-1] for w in seg} & SHELLS:
                 found += [p for w in seg if " " in w for p in problems(w, depth + 1)]
             seg = []
@@ -52,13 +60,19 @@ def problems(cmd, depth=0):
 
 def check(seg):
     i = 0
-    while i < len(seg) and ("=" in seg[i] and not seg[i].startswith("-") or seg[i] in WRAPPERS):
-        i += 1
-    if i < len(seg) and seg[i] == "timeout":
-        i += 2
+    while i < len(seg):
+        w = seg[i]
+        if w in ("-u", "-g", "-C", "-p") or w == "timeout":
+            i += 2
+        elif w in WRAPPERS or w in KEYWORDS or w.startswith("-") or w.isdigit() or ("=" in w and not w.startswith("=")):
+            i += 1
+        else:
+            break
     words = seg[i:]
     if not words:
         return []
+    if "$" in words[0]:
+        return [DYNAMIC]
     name = words[0].rsplit("/", 1)[-1]
     if name in ("pkill", "killall"):
         return [f"`{name}` selects by name/pattern"]
@@ -76,7 +90,7 @@ def main():
         cmd = json.load(sys.stdin).get("tool_input", {}).get("command", "")
     except ValueError:
         return 0
-    found = problems(cmd)
+    found = problems(cmd) + [why for rx, why in RAW if rx.search(cmd)]
     if not found:
         return 0
     print(
