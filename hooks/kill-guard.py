@@ -17,6 +17,8 @@ RAW = [
     (re.compile(r"\b(os|process)\.kill\(\s*(?!\d+\s*[,)])"), "os.kill/process.kill with a computed PID"),
     (re.compile(r"\bkillpg\b"), "killpg signals a whole process group"),
     (re.compile(r"\bpsutil\b.*\.(kill|terminate)\("), "psutil kill/terminate"),
+    (re.compile(r"\bProcess\.kill\(\s*[^,]+,(?!\s*\d+\s*\))"), "Process.kill with a computed PID"),
+    (re.compile(r"\bkill\s*\(?\s*['\"]?-?\w+['\"]?\s*,\s*[$@]"), "perl kill with a computed PID"),
 ]
 SCRIPT_RAW = [
     (re.compile(r"""["'\s\[(](pkill|killall)\b"""), "runs pkill/killall"),
@@ -99,6 +101,8 @@ def script(word):
     if word.startswith("-") or "$" in word:
         return None
     path = os.path.join(CWD, os.path.expanduser(word))
+    if os.path.realpath(path) == os.path.realpath(__file__):
+        return None
     return path if os.path.isfile(path) and os.path.getsize(path) < 2_000_000 else None
 
 
