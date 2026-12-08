@@ -20,7 +20,7 @@ tell_session() {
 }
 
 # File mtime in epoch seconds: BSD stat on macOS, GNU stat elsewhere.
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
 
 GRANT_SECONDS=300
 # alerter is macOS-only. On another OS, SUDO_NOTIFY_HOST=<mac ssh host> shows

@@ -10,6 +10,8 @@ Writes to `<cwd>/.cc-convos/<name>-<id>-<start-yymmddhhmmss>.md`. APPEND-ONLY: t
 file is found by session id and only entries not yet exported (tracked by uuid in
 `.cc-convos/.seen/<session_id>`) are appended, so a compaction, /rewind or a
 shortened transcript can never erase what was already saved. Never truncates.
+Only bytes appended since the last run are parsed (`.seen/<session_id>.offset`);
+a shorter transcript resets the offset to 0 and the uuid set dedupes.
 
 Disable with:  touch ~/.claude/disable_convo_export
 
@@ -30,9 +32,14 @@ TOOL_INPUT_MAX = 2000   # chars per tool_use input before truncation
 DISABLE_FLAG = Path.home() / ".claude" / "disable_convo_export"
 
 
-def load_entries(transcript: Path) -> list[dict]:
+def load_entries(transcript: Path, start: int = 0) -> tuple[list[dict], int]:
+    """Parse complete lines from byte `start` on; return entries and the new offset."""
+    with transcript.open("rb") as f:
+        f.seek(start)
+        data = f.read()
+    end = data.rfind(b"\n") + 1
     out = []
-    for line in transcript.read_text(errors="replace").split("\n"):
+    for line in data[:end].decode(errors="replace").split("\n"):
         line = line.strip()
         if not line:
             continue
@@ -40,7 +47,15 @@ def load_entries(transcript: Path) -> list[dict]:
             out.append(json.loads(line))
         except json.JSONDecodeError:
             continue
-    return out
+    return out, start + end
+
+
+def read_offset(offset_file: Path, size: int) -> int:
+    try:
+        n = int(offset_file.read_text())
+    except (OSError, ValueError):
+        return 0
+    return n if 0 <= n <= size else 0
 
 
 def session_name(entries: list[dict], fallback: str) -> str:
@@ -187,13 +202,15 @@ def main() -> int:
     if not transcript.is_file():
         return 0
 
-    entries = load_entries(transcript)
-    if not entries:
-        return 0
-
     conv_dir = out_dir / ".cc-convos"
     seen_file = conv_dir / ".seen" / session_id
+    offset_file = conv_dir / ".seen" / f"{session_id}.offset"
     existing = next(iter(sorted(conv_dir.glob(f"*-{session_id}-*.md"))), None)
+    start = read_offset(offset_file, transcript.stat().st_size) if existing and seen_file.exists() else 0
+
+    entries, end = load_entries(transcript, start)
+    if not entries:
+        return 0
     keyed = [(entry_key(e), e) for e in entries]
 
     try:
@@ -202,11 +219,13 @@ def main() -> int:
             # Legacy overwrite-style export: treat everything in the transcript as
             # already saved, so only genuinely new entries get appended from now on.
             seen_file.write_text("".join(k + "\n" for k, _ in keyed))
+            offset_file.write_text(str(end))
             print(str(existing))
             return 0
         seen = set(seen_file.read_text().split()) if seen_file.exists() else set()
         new = [(k, e) for k, e in keyed if k not in seen]
         if not new:
+            offset_file.write_text(str(end))
             return 0
         body = render([e for _, e in new])
 
@@ -227,6 +246,7 @@ def main() -> int:
             f.write(header + "\n".join(body) + ("\n" if body else ""))
         with seen_file.open("a") as f:
             f.write("".join(k + "\n" for k, _ in new))
+        offset_file.write_text(str(end))
     except OSError as e:
         print(f"cc-export-convo: {e}", file=sys.stderr)
         return 1

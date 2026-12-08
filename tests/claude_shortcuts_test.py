@@ -26,7 +26,7 @@ def test_cc_routes_arguments_through_account_launcher(tmp_path, shell, args, for
         pytest.skip(f"{shell} is not installed")
     source = (Path(__file__).parents[1] / "scripts" / "claude-shell.sh").read_text()
     functions = []
-    for name in ("_claude_argv", "cc"):
+    for name in ("_claude_argv", "_claude_resume_id", "cc"):
         match = re.search(rf"^{name}\(\) \{{\n.*?^\}}", source, re.MULTILINE | re.DOTALL)
         assert match is not None
         functions.append(match.group())
@@ -48,16 +48,17 @@ def test_cc_routes_arguments_through_account_launcher(tmp_path, shell, args, for
 @pytest.mark.parametrize(
     "args, claudecode, expected",
     [
-        ([], "", ["account-launcher", "--"]),
-        (["-p", "say ok"], "", ["account-launcher", "--", "-p", "say ok"]),
-        (["fix", "it"], "", ["account-launcher", "--", "fix", "it"]),
+        ([], "", ["direct"]),
+        (["-p", "say ok"], "", ["direct", "-p", "say ok"]),
+        (["fix", "it"], "", ["direct", "fix", "it"]),
+        (["--resume", "00000000-0000-0000-0000-000000000000"], "", ["direct", "--resume", "00000000-0000-0000-0000-000000000000"]),
         (["plugin", "list"], "", ["direct", "plugin", "list"]),
         (["mcp", "list"], "", ["direct", "mcp", "list"]),
         (["update"], "", ["direct", "update"]),
         (["-p", "say ok"], "1", ["direct", "-p", "say ok"]),
     ],
 )
-def test_claude_routes_sessions_through_account_launcher(
+def test_claude_stays_native(
     tmp_path, shell, args, claudecode, expected
 ):
     executable = shutil.which(shell)
@@ -65,7 +66,7 @@ def test_claude_routes_sessions_through_account_launcher(
         pytest.skip(f"{shell} is not installed")
     source = (Path(__file__).parents[1] / "scripts" / "claude-shell.sh").read_text()
     match = re.search(r"^claude\(\) \{\n.*?^\}", source, re.MULTILINE | re.DOTALL)
-    assert match is not None
+    assert match is None
     bindir = tmp_path / "bin"
     bindir.mkdir()
     fake = bindir / "claude"
@@ -74,7 +75,7 @@ def test_claude_routes_sessions_through_account_launcher(
     runner = tmp_path / "shortcut.sh"
     runner.write_text(
         "claude-accounts() { printf '%s\\0' account-launcher \"$@\"; }\n"
-        + match.group()
+        + source
         + '\nclaude "$@"\n'
     )
     env = {"PATH": f"{bindir}:/usr/bin:/bin", "CLAUDECODE": claudecode}
