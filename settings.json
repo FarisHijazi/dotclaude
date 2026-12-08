@@ -10,7 +10,812 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "astra",
+  "modelPicker": {
+    "options": [
+      {
+        "model": "agy",
+        "label": "agy (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-neon-high",
+        "label": "agy:gemini-4-neon-high (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-neon-xhigh",
+        "label": "agy:gemini-4-neon-xhigh (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-neon-medium",
+        "label": "agy:gemini-4-neon-medium (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-neon-low",
+        "label": "agy:gemini-4-neon-low (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-carbon-medium",
+        "label": "agy:gemini-4-carbon-medium (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-carbon-high",
+        "label": "agy:gemini-4-carbon-high (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-carbon-low",
+        "label": "agy:gemini-4-carbon-low (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-hydrogen-high",
+        "label": "agy:gemini-4-hydrogen-high (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-hydrogen-xhigh",
+        "label": "agy:gemini-4-hydrogen-xhigh (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-hydrogen-medium",
+        "label": "agy:gemini-4-hydrogen-medium (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-4-hydrogen-low",
+        "label": "agy:gemini-4-hydrogen-low (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-pro-orchestrator-neon",
+        "label": "agy:gemini-pro-orchestrator-neon (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-pro-orchestrator",
+        "label": "agy:gemini-pro-orchestrator (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:gemini-pro-orchestrator-argon",
+        "label": "agy:gemini-pro-orchestrator-argon (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-opus-5-5-low",
+        "label": "agy:claude-opus-5-5-low (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-opus-5-5-medium",
+        "label": "agy:claude-opus-5-5-medium (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-opus-5-5-high",
+        "label": "agy:claude-opus-5-5-high (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-sonnet-5-5-low",
+        "label": "agy:claude-sonnet-5-5-low (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-sonnet-5-5-medium",
+        "label": "agy:claude-sonnet-5-5-medium (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "agy:claude-sonnet-5-5-high",
+        "label": "agy:claude-sonnet-5-5-high (agy)",
+        "description": "agy via cc-proxy"
+      },
+      {
+        "model": "astra",
+        "label": "astra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "astra-fast",
+        "label": "astra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.2",
+        "label": "gpt-5.2 (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.2-fast",
+        "label": "gpt-5.2-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.3-codex",
+        "label": "gpt-5.3-codex (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.3-codex-fast",
+        "label": "gpt-5.3-codex-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.3-codex-spark",
+        "label": "gpt-5.3-codex-spark (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.3-codex-spark-fast",
+        "label": "gpt-5.3-codex-spark-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.4",
+        "label": "gpt-5.4 (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.4-fast",
+        "label": "gpt-5.4-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.4-mini",
+        "label": "gpt-5.4-mini (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.4-mini-fast",
+        "label": "gpt-5.4-mini-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.5",
+        "label": "gpt-5.5 (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.5-fast",
+        "label": "gpt-5.5-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-luna",
+        "label": "gpt-5.6-luna (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-luna-fast",
+        "label": "gpt-5.6-luna-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-sol",
+        "label": "gpt-5.6-sol (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-sol-fast",
+        "label": "gpt-5.6-sol-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-terra",
+        "label": "gpt-5.6-terra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-5.6-terra-fast",
+        "label": "gpt-5.6-terra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-astra",
+        "label": "gpt-6-astra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-astra-fast",
+        "label": "gpt-6-astra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-luna",
+        "label": "gpt-6-luna (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-luna-fast",
+        "label": "gpt-6-luna-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-sol",
+        "label": "gpt-6-sol (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6-sol-fast",
+        "label": "gpt-6-sol-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "label": "gpt-6.1-sol (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.1-sol-fast",
+        "label": "gpt-6.1-sol-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "label": "gpt-6.1-terra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.1-terra-fast",
+        "label": "gpt-6.1-terra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.2-astra",
+        "label": "gpt-6.2-astra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.2-astra-fast",
+        "label": "gpt-6.2-astra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "label": "gpt-6.2-sol (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "gpt-6.2-sol-fast",
+        "label": "gpt-6.2-sol-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "luna",
+        "label": "luna (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "luna-fast",
+        "label": "luna-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "sol",
+        "label": "sol (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "sol-fast",
+        "label": "sol-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "terra",
+        "label": "terra (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "terra-fast",
+        "label": "terra-fast (codex)",
+        "description": "codex via cc-proxy"
+      },
+      {
+        "model": "composer-2.5",
+        "label": "composer-2.5 (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "composer-2.5-fast",
+        "label": "composer-2.5-fast (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor",
+        "label": "cursor (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-agent",
+        "label": "cursor-agent (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-ask",
+        "label": "cursor-ask (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-composer",
+        "label": "cursor-composer (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-composer-fast",
+        "label": "cursor-composer-fast (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-plan",
+        "label": "cursor-plan (cursor)",
+        "description": "cursor via cc-proxy"
+      },
+      {
+        "model": "cursor-cli",
+        "label": "cursor-cli (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli-ask",
+        "label": "cursor-cli-ask (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli-plan",
+        "label": "cursor-cli-plan (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:auto",
+        "label": "cursor-cli:auto (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.3-codex-xhigh",
+        "label": "cursor-cli:gpt-5.3-codex-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.2-xhigh",
+        "label": "cursor-cli:gpt-5.2-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:composer-2.5",
+        "label": "cursor-cli:composer-2.5 (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-opus-5-thinking-xhigh",
+        "label": "cursor-cli:claude-opus-5-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.6-sol-xhigh",
+        "label": "cursor-cli:gpt-5.6-sol-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-fable-5-thinking-xhigh",
+        "label": "cursor-cli:claude-fable-5-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:cursor-grok-4.5-high",
+        "label": "cursor-cli:cursor-grok-4.5-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-sonnet-5-thinking-xhigh",
+        "label": "cursor-cli:claude-sonnet-5-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.6-luna-xhigh",
+        "label": "cursor-cli:gpt-5.6-luna-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:grok-4.7-xhigh",
+        "label": "cursor-cli:grok-4.7-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:cursor-grok-4.6-xhigh",
+        "label": "cursor-cli:cursor-grok-4.6-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-opus-5-5-xhigh",
+        "label": "cursor-cli:claude-opus-5-5-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-opus-4-8-thinking-xhigh",
+        "label": "cursor-cli:claude-opus-4-8-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-4-neon-xhigh",
+        "label": "cursor-cli:gemini-4-neon-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6.2-sol-xhigh",
+        "label": "cursor-cli:gpt-6.2-sol-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6.1-sol-xhigh",
+        "label": "cursor-cli:gpt-6.1-sol-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6-sol-xhigh",
+        "label": "cursor-cli:gpt-6-sol-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-4-carbon-high",
+        "label": "cursor-cli:gemini-4-carbon-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-4-hydrogen-xhigh",
+        "label": "cursor-cli:gemini-4-hydrogen-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-4-argon-high",
+        "label": "cursor-cli:gemini-4-argon-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.5-extra-high",
+        "label": "cursor-cli:gpt-5.5-extra-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-fable-5-2-xhigh",
+        "label": "cursor-cli:claude-fable-5-2-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6.2-astra-xhigh",
+        "label": "cursor-cli:gpt-6.2-astra-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6-astra-xhigh",
+        "label": "cursor-cli:gpt-6-astra-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-fable-5-1-thinking-xhigh",
+        "label": "cursor-cli:claude-fable-5-1-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-3.8-flash-high",
+        "label": "cursor-cli:gemini-3.8-flash-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:muse-spark-1.3-xhigh",
+        "label": "cursor-cli:muse-spark-1.3-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6.1-terra-xhigh",
+        "label": "cursor-cli:gpt-6.1-terra-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.6-terra-xhigh",
+        "label": "cursor-cli:gpt-5.6-terra-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-sonnet-5-5-xhigh",
+        "label": "cursor-cli:claude-sonnet-5-5-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:muse-wonder-1.0-xhigh",
+        "label": "cursor-cli:muse-wonder-1.0-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-4.6-sonnet-medium-thinking",
+        "label": "cursor-cli:claude-4.6-sonnet-medium-thinking (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-opus-4-7-thinking-xhigh",
+        "label": "cursor-cli:claude-opus-4-7-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.4-xhigh",
+        "label": "cursor-cli:gpt-5.4-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-4.6-opus-max-thinking",
+        "label": "cursor-cli:claude-4.6-opus-max-thinking (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-4.5-opus-high-thinking",
+        "label": "cursor-cli:claude-4.5-opus-high-thinking (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-6-luna-xhigh",
+        "label": "cursor-cli:gpt-6-luna-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-3.1-pro",
+        "label": "cursor-cli:gemini-3.1-pro (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.4-mini-xhigh",
+        "label": "cursor-cli:gpt-5.4-mini-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.4-nano-xhigh",
+        "label": "cursor-cli:gpt-5.4-nano-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-haiku-5-5-thinking-xhigh",
+        "label": "cursor-cli:claude-haiku-5-5-thinking-xhigh (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-4.5-sonnet-thinking",
+        "label": "cursor-cli:claude-4.5-sonnet-thinking (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5.1-high",
+        "label": "cursor-cli:gpt-5.1-high (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-3-flash",
+        "label": "cursor-cli:gemini-3-flash (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gemini-3.5-flash",
+        "label": "cursor-cli:gemini-3.5-flash (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:claude-4-sonnet-thinking",
+        "label": "cursor-cli:claude-4-sonnet-thinking (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:gpt-5-mini",
+        "label": "cursor-cli:gpt-5-mini (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:kimi-k3-max",
+        "label": "cursor-cli:kimi-k3-max (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:kimi-k2.7-code",
+        "label": "cursor-cli:kimi-k2.7-code (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:glm-5.2-max",
+        "label": "cursor-cli:glm-5.2-max (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "cursor-cli:deepseek-v41-flash-1017-max",
+        "label": "cursor-cli:deepseek-v41-flash-1017-max (cursor-cli)",
+        "description": "cursor-cli via cc-proxy"
+      },
+      {
+        "model": "gemini-3-flash",
+        "label": "gemini-3-flash (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "gemini-3-flash-advanced",
+        "label": "gemini-3-flash-advanced (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "gemini-3-flash-plus",
+        "label": "gemini-3-flash-plus (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "gemini-3-pro",
+        "label": "gemini-3-pro (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "gemini-3-pro-advanced",
+        "label": "gemini-3-pro-advanced (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "gemini-3-pro-plus",
+        "label": "gemini-3-pro-plus (gemini)",
+        "description": "gemini via cc-proxy"
+      },
+      {
+        "model": "k3",
+        "label": "k3 (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "k3-256k",
+        "label": "k3-256k (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "k3.1-pro",
+        "label": "k3.1-pro (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "k3.1-pro-highspeed",
+        "label": "k3.1-pro-highspeed (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-for-coding",
+        "label": "kimi-for-coding (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-for-coding-highspeed",
+        "label": "kimi-for-coding-highspeed (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-k3",
+        "label": "kimi-k3 (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-k3-256k",
+        "label": "kimi-k3-256k (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-k3.1-pro",
+        "label": "kimi-k3.1-pro (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "kimi-k3.1-pro-highspeed",
+        "label": "kimi-k3.1-pro-highspeed (kimi)",
+        "description": "kimi via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M2.5",
+        "label": "MiniMax-M2.5 (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M2.5-highspeed",
+        "label": "MiniMax-M2.5-highspeed (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M2.7",
+        "label": "MiniMax-M2.7 (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M2.7-highspeed",
+        "label": "MiniMax-M2.7-highspeed (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M3",
+        "label": "MiniMax-M3 (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M3.1-Flash",
+        "label": "MiniMax-M3.1-Flash (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "MiniMax-M4",
+        "label": "MiniMax-M4 (minimax)",
+        "description": "minimax via cc-proxy"
+      },
+      {
+        "model": "glm-4.5",
+        "label": "glm-4.5 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-4.5-air",
+        "label": "glm-4.5-air (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-4.6",
+        "label": "glm-4.6 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-4.7",
+        "label": "glm-4.7 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5",
+        "label": "glm-5 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5-turbo",
+        "label": "glm-5-turbo (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5.1",
+        "label": "glm-5.1 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5.2",
+        "label": "glm-5.2 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5.3",
+        "label": "glm-5.3 (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5.3-flash",
+        "label": "glm-5.3-flash (zai)",
+        "description": "zai via cc-proxy"
+      },
+      {
+        "model": "glm-5.4",
+        "label": "glm-5.4 (zai)",
+        "description": "zai via cc-proxy"
+      }
+    ]
+  },
+  "deniedMcpServers": [
+    {
+      "serverName": "plugin:legal:box"
+    },
+    {
+      "serverName": "plugin:legal:docusign"
+    },
+    {
+      "serverName": "plugin:finance:bigquery"
+    }
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -26,6 +831,15 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/gsd-session-state.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Welcome. Call list_skills / read_skill before acting on matching tasks.'"
           }
         ]
       }
@@ -138,15 +952,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$HOME/.claude/hooks/tmux-color-sync.js\"",
-            "timeout": 3
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "python3 \"$HOME/.claude/scripts/cc-export-convo.py\"",
             "timeout": 15
           }
@@ -163,17 +968,6 @@
           }
         ]
       }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$HOME/.claude/hooks/tmux-color-sync.js\"",
-            "timeout": 3
-          }
-        ]
-      }
     ]
   },
   "worktree": {
@@ -182,6 +976,18 @@
   "statusLine": {
     "type": "command",
     "command": "node \"$HOME/.claude/hooks/gsd-statusline.js\""
+  },
+  "enabledPlugins": {
+    "pstack@pstack-claude": true,
+    "video-studio@video-studio": true,
+    "cc-plugin-you-should-know@builtin": true,
+    "cc-plugin-privacy@builtin": false,
+    "cc-plugin-telemetry@builtin": false,
+    "cache-tax@claude-code-mods": true,
+    "legal@synced": false,
+    "finance@synced": false,
+    "unslop@heydamir": true,
+    "ponytail@ponytail": true
   },
   "extraKnownMarketplaces": {
     "37signals": {
@@ -209,29 +1015,48 @@
         "repo": "ayghri/i-have-adhd"
       }
     },
+    "video-studio": {
+      "source": {
+        "source": "github",
+        "repo": "FarisHijazi/video-craft"
+      }
+    },
     "claude-code-mods": {
       "source": {
         "source": "github",
         "repo": "karanb192/claude-code-mods"
       }
     },
-    "doomscroll": {
+    "heydamir": {
       "source": {
         "source": "github",
-        "repo": "doomscroll-build/doomscroll-plugin"
-      },
-      "autoUpdate": true
+        "repo": "heydamir/unslop"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
     }
   },
   "feedbackDrafts": "off",
   "alwaysThinkingEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 600000
+    }
+  },
+  "askUserQuestionTimeout": "5m",
+  "dialogExpiry": "5m",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
+  "theme": "auto",
   "editorMode": "normal",
   "verbose": false,
   "preferredNotifChannel": "notifications_disabled",
-  "switchModelsOnFlag": false,
+  "switchModelsOnFlag": true,
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
