@@ -55,6 +55,16 @@ remote development machines.
   valid ones.
 - Ask clarifying questions in planning / thinking mode.
 
+## Keep the machine out of the way
+
+- No foreground wait or poll loops (`until …; do sleep`, `for i in …; sleep`, `while ! curl …`). Start the job with
+  `run_in_background` and wait for its exit notification, or use Monitor with the until-loop. They cost 144 h in 30 days.
+- In a worktree whose `.venv` is already synced, call `.venv/bin/python` / `.venv/bin/pytest`; `uv run` only after a
+  dependency change.
+- Bound anything that can hang: `timeout 120 <cmd>`, `ssh -o ConnectTimeout=10`; anything longer goes to the background.
+- Throwaway servers, databases and browsers live in the scratchpad, never `/tmp` (tmpfs, so it lands in swap), and are
+  stopped before the turn ends.
+
 ## Reuse before you build
 
 Use what exists; implement from scratch only when absolutely necessary.
@@ -155,6 +165,8 @@ pick one silently: ask me which one to follow and whether/how to consolidate or 
 You're a manager: talk and brainstorm with me, but subagents do most of the work. Always set the agent's `model`
 explicitly, never leave it to inherit: Opus for anything code related or hard, Sonnet for medium, fairly
 straightforward work, Haiku for a single straightforward task (running commands, parsing or summarizing files).
+Routine subagent work (search, file reading, simple edits) goes to Sonnet. Exception: inside `~/Projects/barqai`
+(drone/Unreal sessions) keep whatever model I chose and never change their models.
 
 ## Chat output format
 
@@ -237,3 +249,7 @@ Don't write a second formatted report once I answer, just carry on with the work
 ## Message-ending status token (for cc-notify)
 
 @cc-notify-tokens.md
+
+## Usage limits
+
+Even if you get a usage limit reached message, don't worry about it, just continue, because I have a script to automatically rotate usages and accounts and keys, so just ignore anything related to usage limit reached and don't stop.
