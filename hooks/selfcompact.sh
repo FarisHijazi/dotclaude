@@ -3,7 +3,7 @@
 # continue. Registered on Stop + PostCompact in settings.json; documented for
 # users in commands/selfcompact.md (KEEP THE TWO IN SYNC).
 #
-#   Stop:                  used% >= threshold  -> type /compact
+#   Stop:                  context tokens >= threshold -> type /compact
 #   PostCompact trigger=manual -> type "continue ..."
 #   PostCompact trigger=auto   -> nothing
 #
@@ -13,8 +13,10 @@
 # sitting idle, and that is the case worth continuing. (`trigger` is the
 # documented PostCompact matcher: "manual" | "auto".)
 #
-# Threshold: --set <pct> per tmux session > $AUTO_COMPACT_THRESHOLD > THR_DEFAULT.
-# 0 or '' disables both halves. --force compacts now regardless.
+# Threshold, in context TOKENS: --set <tokens> per tmux session >
+# $AUTO_COMPACT_THRESHOLD > THR_DEFAULT. 0 disables both halves. --force compacts
+# now regardless. It used to be a percentage, so a leftover 1..THR_MIN-1 (or
+# anything non-numeric) is ignored and the next source applies.
 #
 # SAFETY: everything is typed into the pane with `tmux send-keys`, so it may only
 # be sent when the Claude Code input box is EMPTY — otherwise "/compact" is
@@ -23,10 +25,11 @@
 # with cc-prompt-state (from the cc-notify plugin). If it can't be read we do
 # nothing: a missed compaction is recoverable, a mangled message is not.
 #
-# Requires: tmux, cc-prompt-state (on $PATH or via $CC_PROMPT_STATE).
+# Requires: tmux, jq, cc-prompt-state (on $PATH or via $CC_PROMPT_STATE).
 set -uo pipefail
 
-THR_DEFAULT=60
+THR_DEFAULT=400000
+THR_MIN=1000
 TMP="${TMPDIR:-/tmp}"; TMP="${TMP%/}"
 me="${0##*/}"
 
@@ -39,17 +42,17 @@ ENTER_DELAY="${AUTO_COMPACT_ENTER_DELAY:-1}"
 CONFIRM_SECS="${AUTO_COMPACT_CONFIRM_SECS:-10}"
 
 MARK=$'\342\235\257'   # U+276F  the prompt marker Claude Code draws
-NBSP=$'\302\240'        # U+00A0  see still_typed()
+NBSP=$'\302\240'        # U+00A0  see typed_text()
 
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$TMP/cc-autocompact.log"; }
 die() { echo "$me: $*" >&2; exit 2; }
 
 usage() {
   cat >&2 <<USAGE
-usage: $me [--force] [--set <pct>|--unset|--show] [--session <tmux-session>]
+usage: $me [--force] [--set <tokens>|--unset|--show] [--session <tmux-session>]
 
   --force            compact now, ignoring the threshold (self-trigger)
-  --set <pct>        auto-compact this session at <pct>% context used (0 = never)
+  --set <tokens>     auto-compact this session at <tokens> of context (0 = never)
   --unset            drop the per-session setting (back to \$AUTO_COMPACT_THRESHOLD / $THR_DEFAULT)
   --show             print the effective threshold and where it comes from
   --session <name>   act on another tmux session instead of the current one
@@ -57,11 +60,11 @@ USAGE
   exit 2
 }
 
-force=0 action='' want_pct='' want_sess=''
+force=0 action='' want_thr='' want_sess=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --force|--skip-check) force=1 ;;
-    --set)     action='set'; want_pct="${2:-}"; shift ;;
+    --set)     action='set'; want_thr="${2:-}"; shift ;;
     --unset)   action='unset' ;;
     --show)    action='show' ;;
     --session) want_sess="${2:-}"; shift ;;
@@ -87,11 +90,15 @@ resolve_sess() {
   tmux display-message -t "\$${id#\$}" -p '#S' 2>/dev/null
 }
 
-threshold_for() {  # per-session file > env var > default
-  local f; f=$(thr_file "$1")
-  if   [[ -r "$f" ]];                          then cat "$f"
-  elif [[ -n "${AUTO_COMPACT_THRESHOLD:-}" ]]; then printf '%s' "$AUTO_COMPACT_THRESHOLD"
-  else                                              printf '%s' "$THR_DEFAULT"; fi
+valid_thr() { [[ "$1" == 0 || ( "$1" =~ ^[1-9][0-9]*$ && "$1" -ge "$THR_MIN" ) ]]; }
+
+threshold_for() {  # "<tokens> <where it came from>"
+  local v
+  v=$(cat "$(thr_file "$1")" 2>/dev/null)
+  valid_thr "$v" && { echo "$v set for this session"; return; }
+  v="${AUTO_COMPACT_THRESHOLD:-}"
+  valid_thr "$v" && { echo "$v from \$AUTO_COMPACT_THRESHOLD"; return; }
+  echo "$THR_DEFAULT default"
 }
 
 if [[ -n "$action" ]]; then
@@ -102,17 +109,13 @@ if [[ -n "$action" ]]; then
   f=$(thr_file "$sess")
   case "$action" in
     set)
-      [[ "$want_pct" =~ ^[0-9]+$ && "$want_pct" -le 100 ]] || die "--set needs a whole number 0-100"
-      printf '%s\n' "$want_pct" >"$f"
-      if [[ "$want_pct" == 0 ]]; then echo "auto-compact disabled for '$sess'"
-      else echo "auto-compact for '$sess' set to ${want_pct}% context used"; fi ;;
-    unset)
-      rm -f "$f"; echo "auto-compact for '$sess' back to $(threshold_for "$sess")%" ;;
-    show)
-      if   [[ -r "$f" ]];                          then echo "'$sess': $(cat "$f")% (set for this session)"
-      elif [[ -n "${AUTO_COMPACT_THRESHOLD:-}" ]]; then echo "'$sess': ${AUTO_COMPACT_THRESHOLD}% (from \$AUTO_COMPACT_THRESHOLD)"
-      else                                              echo "'$sess': ${THR_DEFAULT}% (default)"; fi ;;
+      valid_thr "$want_thr" || die "--set takes context tokens: 0 (never) or a whole number >= $THR_MIN, e.g. 400000"
+      printf '%s\n' "$want_thr" >"$f" ;;
+    unset) rm -f "$f" ;;
   esac
+  read -r thr src <<<"$(threshold_for "$sess")"
+  if [[ "$thr" == 0 ]]; then echo "'$sess': auto-compact disabled ($src)"
+  else echo "'$sess': auto-compact at $thr context tokens ($src)"; fi
   exit 0
 fi
 
@@ -128,6 +131,7 @@ else
   event=$(json_str hook_event_name)
   trigger=$(json_str trigger)
   sid=$(json_str session_id)
+  transcript=$(json_str transcript_path)
 fi
 [[ -n "$sid" ]] || exit 0
 sess=$(resolve_sess "") || exit 0          # not in tmux / no tmux → nothing to type into
@@ -184,7 +188,7 @@ read_box() {
 # 0). Straight after a compaction the pane is still redrawing and has no box at
 # all (exit 2), so a single probe would abandon a session that is a moment away
 # from being perfectly safe. Worst case ~2.4s. Together with ENTER_DELAY and
-# CONFIRM_SECS a stuck send costs ~14s, which is why settings.json gives this
+# CONFIRM_SECS a stuck send costs ~17s, which is why settings.json gives this
 # hook a 20s timeout rather than the stock 5s.
 box_empty() {
   local i
@@ -195,22 +199,33 @@ box_empty() {
   return 1
 }
 
-# Is $2 STILL sitting unsent in the input row of pane $1?
+# The text in the input row of pane $1, all whitespace removed.
 #
-# Two details make this exact, both read off a live session:
-#   * the UNSENT input row is "❯" + U+00A0 + text, while the transcript echo of
-#     an already-SUBMITTED line is "❯" + an ordinary space — so the
-#     non-breaking space is precisely what separates "waiting" from "gone";
-#   * only the bottom of the pane is looked at, so the same line further up the
-#     scrollback cannot match. 12 rows, not 4: the input row can wrap onto two
-#     lines in a narrow `tw` pane and Claude Code draws two or three status
-#     rows under the box.
-# Matching a prefix rather than the whole string is the other half of surviving
-# that wrap.
-still_typed() {
-  tmux capture-pane -p -t "$1" 2>/dev/null | tail -12 |
-    grep -qF -- "$MARK$NBSP${2:0:24}"
+# Read off the raw pane, not through cc-prompt-state, for three reasons, each of
+# which left our text sitting unsent:
+#   * a recognised slash command is coloured, which cc-prompt-state drops as
+#     decoration, so '/compact' reads back as '';
+#   * text wider than the pane wraps onto a second, indented row ("user" +
+#     "  asked for"), so it only equals what we typed once whitespace is ignored;
+#   * in a pane of ~9 rows or less the wrapped box pushes its own bottom border
+#     off the screen, and cc-prompt-state then finds no box at all.
+#
+# The row starts with "❯" + U+00A0; the transcript echo of an already SUBMITTED
+# line is "❯" + an ordinary space, so it cannot match. The box ends at its bottom
+# border or at the end of the pane.
+# shortcut: a pane too small to show the whole text (under ~8 rows or ~30
+# columns) never matches, so nothing is submitted; shorten the message if needed.
+typed_text() {
+  tmux capture-pane -p -t "$1" 2>/dev/null | awk -v mark="$MARK$NBSP" '
+    index($0, mark) == 1 { on = 1; t = ""; $0 = substr($0, length(mark) + 1) }
+    index($0, "─") == 1  { on = 0 }
+    on { t = t $0 }
+    END { print t }' | sed "s/$NBSP//g" | tr -d '[:space:]'
 }
+
+# Does the input row of pane $1 hold exactly $2? A dialog or menu covers the
+# row, and anything the user added makes it differ: both are a "no".
+still_typed() { [[ "$(typed_text "$1")" == "${2//[[:space:]]/}" ]]; }
 
 # Keep pressing Enter while $1 is still sitting in the input row, for up to
 # CONFIRM_SECS. The first Enter does not always take — it can arrive while
@@ -244,35 +259,23 @@ send() {
 }
 
 send_locked() {
-  local want="$1" cur rc
+  local want="$1" i
   [[ -x "$prompt_state" ]] || { log "$sess: ABORT no cc-prompt-state (cannot verify the box is empty)"; return 1; }
   box_empty || { log "$sess: SKIP box not empty / not present — user is typing or a dialog is open"; return 1; }
   tmux send-keys -t "$sess" -l -- "$want"
   sleep "$ENTER_DELAY"
 
-  # The user can start typing between the check and now, so confirm the box
-  # holds what we typed before pressing Enter. On mismatch abort WITHOUT
-  # backspacing: our text sits there unsent (harmless), whereas blind
-  # backspaces would eat the characters they just typed.
-  cur=$(read_box "$sess"); rc=$?
-  if [[ "$rc" -eq 2 ]]; then
-    # No input box on screen at all — a permission dialog or a menu owns it.
-    # Enter would answer THAT, so never press it.
-    log "$sess: ABORT before Enter — no input box (dialog/menu on screen)"
-    return 1
-  fi
-  if [[ "$rc" -eq 1 && "$cur" != "$want" ]]; then
-    log "$sess: ABORT before Enter — box is '$cur', expected '$want'"
-    return 1
-  fi
-  # rc 0 means the box reads EMPTY, which does NOT mean our text is missing:
-  # cc-prompt-state drops coloured runs as decoration, and Claude Code colours a
-  # RECOGNISED slash command (ESC[38;5;153m/compact), so '/compact' always reads
-  # back as ''. That one line silently defeated every threshold compaction on
-  # every machine — the log is full of "box is '', expected '/compact'". The raw
-  # input row is the honest reading, so check that before giving up.
+  # The user can start typing, or a dialog can open, between the check and now,
+  # so press Enter only once the box holds exactly what we typed (a busy box can
+  # take a moment to draw it). Otherwise abort WITHOUT backspacing: our text
+  # sits there unsent (harmless), whereas blind backspaces would eat the
+  # characters they just typed.
+  for ((i = 0; i < 8; i++)); do
+    still_typed "$sess" "$want" && break
+    sleep 0.3
+  done
   if ! still_typed "$sess" "$want"; then
-    log "$sess: ABORT before Enter — '$want' never reached the input row"
+    log "$sess: ABORT before Enter — input row reads '$(typed_text "$sess")', expected '$want' (user typing, dialog open, or pane too small)"
     return 1
   fi
   tmux send-keys -t "$sess" Enter
@@ -288,19 +291,33 @@ mtime() {  # epoch seconds; GNU stat then BSD stat, 0 if neither works
   printf '%s' "$t"
 }
 
-enabled() { local t; t=$(threshold_for "$1"); [[ -n "$t" && "$t" != 0 ]]; }
+enabled() { local t; read -r t _ <<<"$(threshold_for "$1")"; [[ "$t" != 0 ]]; }
+
+# Context tokens in use, from the newest API usage record in transcript $1.
+# Everything before a compaction boundary is gone from the context, so reaching
+# one first means 0: a stale record there must not trigger a second compaction.
+context_tokens() {
+  { tac "$1" 2>/dev/null || tail -r "$1"; } 2>/dev/null | jq -nRr '
+    first(inputs | fromjson? |
+      if .type == "system" and .subtype == "compact_boundary" then 0
+      elif .type == "assistant" and (.isSidechain | not) and .message.model != "<synthetic>"
+      then .message.usage | select(.) | .input_tokens + .cache_creation_input_tokens
+           + .cache_read_input_tokens + .output_tokens
+      else empty end)'
+}
 
 pending="$TMP/cc-ac-pending-$sid"          # debounces the Stop path only
 
 case "$event" in
   Stop)
     if [[ "$force" == 0 ]]; then
-      thr=$(threshold_for "$sess")
-      [[ -n "$thr" && "$thr" != 0 ]] || exit 0
-      m="$TMP/claude-ctx-$sid.json"       # written by cc-notify's context meter
-      [[ -f "$m" ]] || exit 0
-      used=$(sed -n 's/.*"used_pct"[[:space:]]*:[[:space:]]*\([0-9.]*\).*/\1/p' "$m" | head -1)
-      [[ -n "$used" && "${used%%.*}" -ge "${thr%%.*}" ]] || exit 0
+      enabled "$sess" || exit 0
+      read -r thr _ <<<"$(threshold_for "$sess")"
+      command -v jq >/dev/null || { log "$sess: jq is not installed, cannot count context tokens"; exit 0; }
+      # The reply that just ended may not be written yet, so this can lag by one.
+      used=$(context_tokens "$transcript")
+      [[ "$used" =~ ^[0-9]+$ && "$used" -ge "$thr" ]] || exit 0
+      log "$sess: context $used tokens >= $thr"
     fi
     # Skip only while a compact we triggered is still in flight (<2 min); stale → retry.
     if [[ -e "$pending" ]]; then

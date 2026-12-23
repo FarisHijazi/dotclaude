@@ -7,7 +7,7 @@
 # Two failure modes are handled, and only ONE of them is owned here:
 #
 #   1. CONTEXT FULL  — owned by ~/.claude/hooks/selfcompact.sh
-#      (Stop + PostCompact hooks, threshold via `--set`, default 70%). That
+#      (Stop + PostCompact hooks, threshold via `--set`, default 400000 tokens). That
 #      runs INSIDE the watched session and is the primary path. This script
 #      only carries a BACKSTOP at $COMPACT_AT (default 85%) for when the Stop
 #      hook never fires — e.g. the session is wedged mid-turn, so there is no

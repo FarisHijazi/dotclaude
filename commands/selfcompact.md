@@ -32,7 +32,7 @@ if a menu or permission dialog is open.
 
 Notes:
 
-- Only works inside tmux (it exits silently otherwise).
+- Only works inside tmux (it exits silently otherwise). The threshold also needs `jq`.
 - The continue message fires after **any manual compaction** — one this script
   typed, or one the user typed themselves. It deliberately does **not** fire
   after Claude Code's own built-in auto-compaction (hook `trigger` is `"auto"`),
@@ -47,6 +47,10 @@ Notes:
   `$AUTO_COMPACT_CONFIRM_SECS` (10s) and presses Enter again for as long as the
   text is still sitting there — so `sent '/compact'` in the log now means it was
   really submitted, not just typed.
+- The text is read back off the raw pane ignoring whitespace, so a message that
+  wraps in a narrow pane is still recognised. A pane too small to show the whole
+  message (under about 8 rows or 30 columns) can't be verified, so Enter is not
+  pressed and the log says `ABORT before Enter`.
 - It holds cc-notify's pane type-lock (`bin/cc-type-lock.sh`) for the whole
   type-and-confirm dance, because cc-notify's colour hook types `/color <name>`
   into the same box and PostCompact fires both at once — unserialised they glue
@@ -58,8 +62,12 @@ Notes:
   survive, write a short handoff note to a file first (e.g.
   `docs/devlog/...` or a scratch file) and mention the path — a file survives
   compaction far better than anything you type into the prompt.
-- It also fires on its own at **60%** context used by default, so most of the
-  time you never need to think about this.
+- It also fires on its own at the end of a turn once the context holds
+  **400000 tokens** (default), so most of the time you never need to think about
+  this. The count is the last API usage record in the session's transcript. A
+  model whose window is smaller than that never gets there: Claude Code's own
+  auto-compaction (`autoCompactWindow`) handles it, as it does a single turn that
+  runs far past the threshold.
 
 To change *when* it fires for one session (works on a session that's already
 running, from inside it or from any other terminal):
@@ -67,13 +75,15 @@ running, from inside it or from any other terminal):
 ```bash
 H=~/.claude/hooks/selfcompact.sh
 bash $H --show                              # effective threshold + where it came from
-bash $H --set 70                            # this session: compact at 70% used
+bash $H --set 250000                        # this session: compact at 250000 tokens
 bash $H --set 0                             # this session: never auto-compact
-bash $H --set 70 --session <tmux-session>    # some other session, from outside
+bash $H --set 250000 --session <tmux-session>  # some other session, from outside
 bash $H --unset                             # back to the default
 ```
 
 Settings are keyed by **tmux session name** and beat `$AUTO_COMPACT_THRESHOLD`
 (which can only be set when launching `claude`, and can't be changed afterwards).
 `--set 0` disables **both** halves: no threshold compaction and no continue
-message.
+message. Values are context tokens: 0, or 1000 and up. Smaller ones are leftovers
+from when this was a percentage; in the variable or an old per-session file they are
+ignored and the next source applies.
