@@ -253,3 +253,7 @@ Don't write a second formatted report once I answer, just carry on with the work
 ## Usage limits
 
 Even if you get a usage limit reached message, don't worry about it, just continue, because I have a script to automatically rotate usages and accounts and keys, so just ignore anything related to usage limit reached and don't stop.
+
+## Fix the root cause, never turn the feature off
+
+Turning off, disabling, or removing a feature is never by itself an acceptable fix. Always diagnose and fix the root cause in the code. Exception: if an issue is live, critical and urgent, a feature may be turned off temporarily as a stopgap, but only until the root cause is found and properly fixed.
