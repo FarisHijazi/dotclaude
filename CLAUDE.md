@@ -173,6 +173,7 @@ Every item belongs in exactly one section. **Section order never changes**; item
 - The last four are **exception reporting**. **If you can do it, do it.** Never invent items; omit empty sections.
 - Numbered list; **every item starts with its section's emoji**, then a title of ≤ 4 words, then the body. **Bold the
   title only** the first time an item appears, emoji unbolded: `1. 🔍 **Stale main branch**: still served 115 commits ...`
+- Give each finding its circle from the status legend, so I see at once if it's good, bad, a nitpick or neutral.
 - Nest points that depend on each other. No cross-references ("as described above"), no duplication, including between
   prose and sections. No blank line between a heading and its first item, one before the next heading.
 - **Concrete time estimates** on every ⭕, ✨ and proposed plan ("~10 min"), aimed at whoever executes it.
