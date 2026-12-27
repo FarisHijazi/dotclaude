@@ -116,6 +116,25 @@ claude.ai connectors need none of this, and the `syncClaudeAiPlugins` /
 `docs/plugins-mcp-and-connectors.md` (deliberately a plain path, not an `@`
 include).
 
+### Third-party skills are links, not copies
+
+This repo is also a marketplace: `.claude-plugin/marketplace.json` links skills other people maintain to their own
+repos, so nothing is copied here and `autoUpdate` brings their changes in.
+
+```sh
+claude plugin marketplace add FarisHijazi/dotclaude
+claude plugin install remotion@dotclaude
+```
+
+To add one:
+
+- Repo without a `plugin.json` (most of skills.sh): `github` source, and name the folders in `skills`.
+- One skill from a repo that has a `plugin.json`: `git-subdir` with the skill's folder and the full `https://` URL.
+  A `github` source would load every skill in it.
+- Leave out `version`, or updates stop.
+
+My own skills stay in `skills/`. Work skills never go here (see below).
+
 ### Per-machine plugin state
 
 `settings.json` is shared, but its `enabledPlugins` key is not: it records which
