@@ -1,12 +1,11 @@
 ---
 argument-hint: <new_path>
-description: lessons learned: It's time to summarize to the user what you did and teach them so that they can be independent and learn from you and from what you learned.
+description: "lessons learned: It's time to summarize to the user what you did and teach them so that they can be independent and learn from you and from what you learned."
 ---
 
 ## Task
 
 Summarize everything you did, use the following format
-
 
 ```md
 # Starting situation/state
@@ -27,7 +26,7 @@ explain concepts and commands used as concise bullet points, one concept with on
 
 # How to do this alone next time
 
-concisely teach the user what they could do next time without needing Claude Code, so they can be independant and actually learn
+concisely teach the user what they could do next time without needing Claude Code, so they can be independent and actually learn
 ```
 
 After that, ask the user if they want to be quizzed on the concepts, and then start an interactive quiz

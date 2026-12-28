@@ -46,6 +46,13 @@ symlinked roots, symlinked contents, special files and hard links. `--home`
 selects an isolated home layout for testing; source and destination cannot be
 swapped. Tests: `uv run --with pytest pytest tests/codex_memory_sync_test.py`.
 
+## Skills in other harnesses
+
+`skills/` is also the source for Codex, Kimi, OpenCode and Hermes, through [skillshare](https://github.com/runkids/skillshare):
+`skillshare diff` compares, `skillshare sync` updates. Targets live in `~/.config/skillshare/config.yaml`.
+`~/.agents/skills` gets links; Hermes needs `mode: copy` because it ignores links. Codex drops skills whose
+frontmatter is not strict YAML or whose description is over 1024 characters.
+
 ## This repo (dotclaude) tracking model
 
 `.gitignore` is a **whitelist**: `/*` ignores every top-level entry, then `!/...`

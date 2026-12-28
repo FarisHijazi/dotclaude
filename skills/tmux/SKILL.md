@@ -1,6 +1,6 @@
 ---
 name: tmux
-description: Observe and control tmux sessions — list sessions (local and on remote SSH machines), read and search their pane text including scrollback that has scrolled off-screen, and send keystrokes. Use to peek at what other Claude Code / shell sessions are doing, find a line that scrolled away, check on long-running jobs, or drive an interactive TUI in another pane. Triggers: "what's that other tmux session doing", "read the other claude", "list my tmux sessions", "search the scrollback", "check the worker pane", "send keys to session X".
+description: "Observe and control tmux sessions — list sessions (local and on remote SSH machines), read and search their pane text including scrollback that has scrolled off-screen, and send keystrokes. Use to peek at what other Claude Code / shell sessions are doing, find a line that scrolled away, check on long-running jobs, or drive an interactive TUI in another pane. Triggers: \"what's that other tmux session doing\", \"read the other claude\", \"list my tmux sessions\", \"search the scrollback\", \"check the worker pane\", \"send keys to session X\"."
 ---
 
 # tmux session observation & control

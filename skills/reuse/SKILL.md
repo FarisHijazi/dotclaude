@@ -1,6 +1,6 @@
 ---
 name: reuse
-description: Search prior Claude Code conversations across all repos (or a filtered subset) for overlapping work, then drop the most relevant prior contexts into ./tmp/reuse-<rand>/ as standalone markdown files so the user can revisit them. Use when the user invokes `/reuse <description>`, asks "have I done this before?", "is there prior work on X?", "search my history for Y", or before kicking off a non-trivial task where there's a real chance it overlaps something already built. Goal: surface concrete overlapping work that would otherwise be redone, and persist the matching contexts as files.
+description: "Search prior Claude Code conversations across all repos (or a filtered subset) for overlapping work, then drop the most relevant prior contexts into ./tmp/reuse-<rand>/ as standalone markdown files so the user can revisit them. Use when the user invokes `/reuse <description>`, asks \"have I done this before?\", \"is there prior work on X?\", \"search my history for Y\", or before kicking off a non-trivial task where there's a real chance it overlaps something already built. Goal: surface concrete overlapping work that would otherwise be redone, and persist the matching contexts as files."
 ---
 
 # reuse
@@ -33,12 +33,14 @@ If `--slug` is omitted, the script auto-derives one from the queries. Prefer to 
 ### Query construction strategy
 
 From the user's task description, derive 3–6 queries covering:
+
 1. **Concrete artifact names** the prior work would mention (file names, function names, library names, command flags).
 2. **The problem in the user's words** (paraphrase what they're trying to achieve).
 3. **The mechanism / approach** likely used (e.g. "BM25 ranking", "websocket reconnect", "JSONL stream").
 4. **A regex over a code pattern** the prior work would touch (queries are case-insensitive regex; literal strings work too).
 
 Example — user says "add fuzzy search to the dashboard":
+
 ```bash
 python3 ~/.claude/skills/reuse/find_prior_work.py \
   "fuzzy search" "fzf|rapidfuzz" "dashboard.*search" "search ranking" "autocomplete"
@@ -47,6 +49,7 @@ python3 ~/.claude/skills/reuse/find_prior_work.py \
 ### Flags
 
 **Filtering:**
+
 - `--repos PAT` (repeatable, default: all): only search repos whose decoded path or encoded folder name matches PAT. Substring by default; glob if PAT contains `*?[`.
 - `--exclude PAT` (repeatable): drop repos matching PAT.
 - `--current-only`: search only the current working directory's history.
@@ -58,12 +61,14 @@ python3 ~/.claude/skills/reuse/find_prior_work.py \
 Every currently-running `claude` process is discovered via `~/.claude/sessions/<PID>.json` + a PID liveness check, and its session JSONL is **always added to the scan set** regardless of `--repos`/`--exclude`/`--current-only`/`--days` filters. The live sessions are flagged `LIVE pid <N>` in the report and INDEX.md, and they get a small score nudge so they surface near the top when they match. Pass `--no-include-running` to disable.
 
 **Report (stdout):**
+
 - `--limit N` (default 10): max sessions in the report and the tmp dir.
 - `--context N` (default 2): lines of context around each excerpt in the stdout report.
 - `--max-excerpts N` (default 5): max excerpt windows per session in the stdout report.
 - `--json`: machine-readable output instead of markdown.
 
 **Persisted contexts (the `./tmp/reuse-<slug>/` dir):**
+
 - `--slug SLUG`: human-friendly kebab-case name for the tmp dir (see above — always pass this).
 - `--no-tmp`: disable writing context files (default: on).
 - `--tmp-base DIR` (default `./tmp`): base dir under which the named sub-dir is created.
@@ -96,6 +101,7 @@ python3 ~/.claude/skills/reuse/find_prior_work.py "kafka consumer" --no-tmp
 ## Output
 
 ### stdout — markdown report
+
 1. **A ranked table** — sessions ordered by `queries_hit` first, then `total_hits`, then recency.
 2. **Per-session excerpts** — best matched lines with `--context` lines of surrounding context. Matched lines are prefixed with `>`.
 3. **Tmp-dir path** — at the bottom, the path to the persisted-contexts dir.
@@ -103,6 +109,7 @@ python3 ~/.claude/skills/reuse/find_prior_work.py "kafka consumer" --no-tmp
 Sessions that hit **more distinct queries** are massively preferred — those are the ones most likely to be true overlap, not coincidental hits on a single keyword.
 
 ### `./tmp/reuse-<slug>/` — persisted contexts
+
 - `INDEX.md` — ranked summary table linking to each per-session file.
 - `01_<repo-slug>_<sess-id-short>.md` … `NN_…md` — one file per matched session, with:
   - repo + session id + age + per-query hit counts

@@ -1,6 +1,6 @@
 ---
 name: migrate
-argument-hint: [<new_path> | [user@]host:<new_path>]
+argument-hint: "[<new_path> | [user@]host:<new_path>]"
 description: Migrate Claude Code — move a project's conversation history to a new path on the same machine or to another machine over ssh, and optionally the whole ~/.claude setup (settings, skills, commands, agents, hooks, memory, credentials), so Claude runs signed-in with full history at the destination. Single /migrate entry point for same-machine and cross-machine moves. Use whenever the user moves a project directory, or talks about moving their work, setup, config, history or "everything" to another machine, a server, a VM, a new laptop, a dev box or a remote host; when they say "continue there", "not sign in again", "keep my history", or "sync my .claude"; and when a migrated Claude Code is missing history, asks to log in again, hits .incoming conflicts, or its hooks broke after a move. NOT for database schema migrations, data/ETL migrations, or porting code between frameworks.
 ---
 
@@ -26,7 +26,7 @@ offer it, don't assume it.
 
 ---
 
-## Step 0 — clear `.incoming` on BOTH machines. Always.
+## Step 0 — clear `.incoming` on BOTH machines. Always
 
 ```bash
 find ~/.claude/projects -name "*.incoming*"
@@ -78,7 +78,7 @@ ssh <host> 'export PATH="$HOME/.local/bin:$PATH"
 > **`export PATH` on every remote line, not just step 3.** `uvx` and `claude` live in
 > `~/.local/bin`, and a non-interactive ssh does not read `.bashrc`. Without it,
 > `command -v uvx` reports MISSING right after a successful install and reinstalls forever.
-
+>
 > **Never `scp -r` the `projects/<dir>` yourself.** It lands under a name the target never
 > looks up, and skips the in-transcript rewriting. Both look like success at the time.
 
