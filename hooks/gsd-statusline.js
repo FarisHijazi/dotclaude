@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 
 // --- GSD state reader -------------------------------------------------------
 
@@ -171,42 +172,38 @@ function formatTokens(n) {
 
 // --- duration formatting ----------------------------------------------------
 
-function formatDuration(ms) {
-  const totalSec = Math.floor(ms / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  if (h > 0) return `${h}h${String(m).padStart(2,'0')}m`;
-  return `${m}m`;
-}
-
 // --- session tracking from JSONL conversation files -------------------------
 
-const _sessionCache = {};
-
 function getSessionTracking(session, transcriptPath) {
-  if (!session) return { count: null, firstMessageTime: null, lastMessageTime: null, agentColor: null };
+  if (!session) return { count: null, sessionStartTime: null, lastMessageTime: null, lastAssistantTime: null, agentColor: null };
   try {
     const jsonlPath = transcriptPath;
-    if (!jsonlPath || !fs.existsSync(jsonlPath)) return { count: null, firstMessageTime: null, lastMessageTime: null, agentColor: null };
+    if (!jsonlPath || !fs.existsSync(jsonlPath)) return { count: null, sessionStartTime: null, lastMessageTime: null, lastAssistantTime: null, agentColor: null };
+
+    const stat = fs.statSync(jsonlPath);
+    const cacheKey = crypto.createHash('sha256').update(`${session}\0${jsonlPath}`).digest('hex');
+    const cachePath = path.join(os.tmpdir(), `claude-statusline-${cacheKey}.json`);
+    try {
+      const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+      if (cached.version === 3 && cached.size === stat.size && cached.mtimeMs === stat.mtimeMs &&
+          cached.ctimeMs === stat.ctimeMs && cached.ino === stat.ino) {
+        return cached.tracking;
+      }
+    } catch (e) {}
 
     const content = fs.readFileSync(jsonlPath, 'utf8');
 
-    // Get first user message timestamp (cached after first read)
-    let firstMessageTime = _sessionCache[session] || null;
-    if (firstMessageTime === null) {
-      const lines = content.split('\n');
-      for (const line of lines) {
-        if (!line || !line.includes('"type":"user"')) continue;
-        try {
-          const entry = JSON.parse(line);
-          if (entry.type === 'user' && entry.timestamp) {
-            firstMessageTime = new Date(entry.timestamp).getTime();
-            _sessionCache[session] = firstMessageTime;
-            break;
-          }
-        } catch (e) {}
-      }
+    // The earliest timestamped transcript event approximates session start.
+    let sessionStartTime = null;
+    for (const line of content.split('\n')) {
+      if (!line || !line.includes('"timestamp"')) continue;
+      try {
+        const entry = JSON.parse(line);
+        if (entry.timestamp) {
+          sessionStartTime = new Date(entry.timestamp).getTime();
+          break;
+        }
+      } catch (e) {}
     }
 
     // Fast string count for user messages (avoids parsing every line)
@@ -214,20 +211,29 @@ function getSessionTracking(session, transcriptPath) {
 
     // Find last user chat message timestamp (exclude tool_results and ! bash commands)
     let lastMessageTime = null;
+    let lastAssistantTime = null;
     const lines = content.split('\n');
     for (let i = lines.length - 1; i >= 0; i--) {
       const line = lines[i];
-      if (!line || !line.includes('"type":"user"')) continue;
+      if (!line || (!line.includes('"type":"user"') && !line.includes('"type":"assistant"'))) continue;
       try {
         const entry = JSON.parse(line);
-        if (entry.type !== 'user' || !entry.timestamp) continue;
+        if (!entry.timestamp) continue;
         const msg = entry.message;
         if (!msg || !msg.content) continue;
+        if (entry.type === 'assistant') {
+          if (lastAssistantTime === null && Array.isArray(msg.content) &&
+              msg.content.some(b => b.type === 'text' && typeof b.text === 'string' && b.text.trim())) {
+            lastAssistantTime = new Date(entry.timestamp).getTime();
+          }
+          if (lastMessageTime !== null && lastAssistantTime !== null) break;
+          continue;
+        }
+        if (entry.type !== 'user' || lastMessageTime !== null) continue;
         // String content = direct user chat
         if (typeof msg.content === 'string') {
           if (msg.content.trimStart().startsWith('!')) continue;
           lastMessageTime = new Date(entry.timestamp).getTime();
-          break;
         }
         // Array content: look for text blocks (skip pure tool_result messages)
         if (Array.isArray(msg.content)) {
@@ -235,8 +241,8 @@ function getSessionTracking(session, transcriptPath) {
           if (!textBlock) continue;
           if (typeof textBlock.text === 'string' && textBlock.text.trimStart().startsWith('!')) continue;
           lastMessageTime = new Date(entry.timestamp).getTime();
-          break;
         }
+        if (lastMessageTime !== null && lastAssistantTime !== null) break;
       } catch (e) {}
     }
 
@@ -249,9 +255,15 @@ function getSessionTracking(session, transcriptPath) {
       if (m) agentColor = m[1];
     }
 
-    return { count: count || null, firstMessageTime, lastMessageTime, agentColor };
+    const tracking = { count: count || null, sessionStartTime, lastMessageTime, lastAssistantTime, agentColor };
+    try {
+      fs.writeFileSync(cachePath, JSON.stringify({
+        version: 3, size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs, ino: stat.ino, tracking
+      }), { mode: 0o600 });
+    } catch (e) {}
+    return tracking;
   } catch (e) {
-    return { count: null, firstMessageTime: null, lastMessageTime: null, agentColor: null };
+    return { count: null, sessionStartTime: null, lastMessageTime: null, lastAssistantTime: null, agentColor: null };
   }
 }
 
@@ -287,27 +299,17 @@ function syncTmuxColor(agentColor) {
   } catch (e) {}
 }
 
-function formatRelativeTime(date, now) {
-  const pad = n => String(n).padStart(2, '0');
-  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfThatDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const daysAgo = Math.floor((startOfToday - startOfThatDay) / (24 * 60 * 60 * 1000));
-  if (daysAgo === 0) return time;
-  return `${daysAgo}d ago ${time}`;
-}
-
 function formatDurationAgo(ms) {
   if (ms < 0) return 'now';
-  const sec = Math.floor(ms / 1000);
-  if (sec < 60) return `${sec}s ago`;
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}min ago`;
-  const hr = Math.floor(min / 60);
-  const remMin = min % 60;
-  if (hr < 24) return remMin > 0 ? `${hr}h${String(remMin).padStart(2,'0')}m ago` : `${hr}h ago`;
-  const days = Math.floor(hr / 24);
-  return `${days}d ago`;
+  return formatDurationLive(ms);
+}
+
+function formatDurationLive(ms) {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  if (sec >= 86400) return `${Math.floor(sec / 86400)}d`;
+  if (sec >= 3600) return `${Math.floor(sec / 3600)}h`;
+  if (sec >= 60) return `${Math.floor(sec / 60)}m`;
+  return `${sec}s`;
 }
 
 // --- stdin ------------------------------------------------------------------
@@ -332,21 +334,10 @@ function runStatusline() {
     // --- session tracking (first message time, count, last message time) ---
     const now = new Date();
     const transcriptPath = data.transcript_path || '';
-    const { count: msgCount, firstMessageTime, lastMessageTime, agentColor } = getSessionTracking(session, transcriptPath);
+    const { count: msgCount, sessionStartTime, lastMessageTime, lastAssistantTime, agentColor } = getSessionTracking(session, transcriptPath);
 
     syncTmuxColor(agentColor);
 
-    const lastMsgStr = lastMessageTime != null
-      ? formatDurationAgo(now.getTime() - lastMessageTime)
-      : formatDurationAgo(0);
-    let startStr = '';
-    let durationStr = '';
-    if (firstMessageTime != null) {
-      const firstMsg = new Date(firstMessageTime);
-      startStr = formatRelativeTime(firstMsg, now);
-      const elapsed = now.getTime() - firstMessageTime;
-      if (elapsed > 0) durationStr = formatDuration(elapsed);
-    }
 
     // --- vim mode ---
     let vimMode = '';
@@ -558,12 +549,12 @@ function runStatusline() {
       ? `\x1b[2m${dirname}\x1b[0m \x1b[2m(\x1b[36m${branch}\x1b[0m\x1b[2m)\x1b[0m`
       : `\x1b[2m${dirname}\x1b[0m`;
 
-    // Time block at far right: "started 1d ago 16:06, last 16:06, 24h, #59"
+    // Time block at far right: live clock, last user/assistant messages, session age.
     const timeParts = [];
-    if (startStr) timeParts.push(`started ${startStr}`);
-    timeParts.push(`last ${lastMsgStr}`);
-    if (durationStr) timeParts.push(durationStr);
-    if (msgCount != null) timeParts.push(`#${msgCount}`);
+    if (lastMessageTime != null) timeParts.push(`you ${formatDurationAgo(now.getTime() - lastMessageTime)}`);
+    if (lastAssistantTime != null) timeParts.push(`Claude ${formatDurationAgo(now.getTime() - lastAssistantTime)}`);
+    if (sessionStartTime != null) timeParts.push(`session ${formatDurationLive(now.getTime() - sessionStartTime)}`);
+    if (msgCount != null) timeParts.push(`chat ${msgCount}`);
     const timeBlock = `\x1b[2m${timeParts.join(', ')}\x1b[0m`;
 
     let line = ``;

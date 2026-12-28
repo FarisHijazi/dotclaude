@@ -16,7 +16,7 @@ hooks:
 
 # sudo
 
-Claude does not type passwords, submit password logins, or confirm passkeys
+Claude normally lets Bitwarden fill passwords and does not confirm passkeys
 itself. This skill lets the user approve a login with one click on a macOS
 notification, without switching windows. The tools then finish the login:
 
@@ -24,6 +24,11 @@ notification, without switching windows. The tools then finish the login:
   (through AeroSpace when present, because it hides windows on other
   workspaces), sends Bitwarden's autofill shortcut through Hammerspoon, and
   presses Return. The password goes from Bitwarden straight into the page.
+- **Text from a file**: `sudo.sh --via text --text-file <path>` sends the file's
+  UTF-8 text as keystrokes to the selected Chrome tab. This works for a password
+  supplied in a file when Bitwarden cannot fill it. The text is never put in
+  argv, stdout, or the clipboard. It does not add Return; a newline in the
+  file is sent as a key.
 - **Google sign-in**: you click the Google button and the account.
 - **Bitwarden passkeys**: after a fresh click on a second notification, the
   passkey is pressed through macOS accessibility.
@@ -68,6 +73,7 @@ Dismissing or ignoring a notification declines, and nothing happens.
    ```bash
    ~/.claude/skills/sudo/scripts/sudo.sh "https://app.example.com/login" --tab-id 123456 --via google
    ~/.claude/skills/sudo/scripts/sudo.sh "https://app.example.com/login" --tab-id 123456 --keys ctrl+shift+l
+   ~/.claude/skills/sudo/scripts/sudo.sh "https://app.example.com/login" --tab-id 123456 --via text --text-file /path/to/secret.txt
    ```
 
    For `--via password`, pass Bitwarden's L shortcut for the active Chrome
@@ -86,6 +92,15 @@ Dismissing or ignoring a notification declines, and nothing happens.
    `approve.sh need`. The keys only work while Chrome is the front app, which
    is why the script focuses the window for about two seconds; keys posted
    to Chrome in the background were tested and do nothing.
+
+   For `--via text`, focus the intended input field in the tab first. Pass a
+   file path as an argument, never its contents. Keep the file private (mode
+   `0600`), and create it without putting a secret in a shell command or chat
+   when the secret is not already available to Claude. The script preserves
+   special characters, spaces, and newlines. A trailing newline also sends
+   Return, so use a file without one for a password field. The same approval,
+   tab selection, focus guard, and tmux status messages apply. The file is
+   read only after the approval; `YOLO` follows `approve.sh` exactly.
 
    Always pass `--tab-id` with your Claude in Chrome tabId. It equals Chrome's
    AppleScript tab id, so the script acts on exactly your tab, even when the
@@ -306,10 +321,10 @@ The flag lives in `$TMPDIR`, so it lasts for the session.
   Automation prompt.
 - `scripts/approve.sh` is the only file that talks to the user:
   `request_approval` (sourced by the other scripts) and `need_approval` (run
-  as `approve.sh need`). `YOLO` defaults to `0`: every request needs the
-  notification click. `YOLO=1` sends no notifications and treats every
-  request as approved ("approved (YOLO debug mode...)"). Only the user sets
-  it, in their own environment; Claude never puts `YOLO=1` in a command.
+  as `approve.sh need`). It currently defaults `YOLO` to `1`, which sends no
+  notification and treats requests as approved ("approved (YOLO debug
+  mode...)"). `YOLO=0` requires the notification click. The caller never
+  changes `YOLO` just for this skill.
 - The script's comments explain each non-obvious choice. Keep them when
   editing. The main ones:
   - The notification shows the tab title, not the URL, because macOS turns a

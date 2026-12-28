@@ -12,8 +12,8 @@
 # for 5 minutes, so later steps of that login (e.g. a password step on
 # accounts.google.com while logging in to chat.example.com) don't ask again.
 #
-# usage: sudo.sh <url-prefix> [--tab-id <claude-in-chrome tabId>] [--for <site>] [--via password|google|passkey]
-#          [--keys cmd+shift+l] [--no-submit] [--timeout 120] [--title <tab title prefix>]
+# usage: sudo.sh <url-prefix> [--tab-id <claude-in-chrome tabId>] [--for <site>] [--via password|google|passkey|text]
+#          [--text-file <path>] [--keys cmd+shift+l] [--no-submit] [--timeout 120] [--title <tab title prefix>]
 # On Linux (X11) --title is required instead of --tab-id: see sudo-linux.sh.
 # --window-id ID --click X,Y --via google|passkey clicks a caller-verified login
 # button instead of filling or submitting a password. Coordinates are window-relative.
@@ -22,7 +22,7 @@
 #        5 --click sent, but the window did not change; check the printed screenshots
 set -euo pipefail
 
-url="" tab_id="" title="" site="" via=password keys="cmd+shift+l" submit=1 timeout=120 window_id="" click=""
+url="" tab_id="" title="" site="" via=password keys="cmd+shift+l" submit=1 timeout=120 window_id="" click="" text_file=""
 while [ $# -gt 0 ]; do
   case $1 in
     --for) site=$2; shift 2 ;;
@@ -31,6 +31,7 @@ while [ $# -gt 0 ]; do
     --window-id) window_id=$2; shift 2 ;;
     --click) click=$2; shift 2 ;;
     --via) via=$2; shift 2 ;;
+    --text-file) text_file=$2; shift 2 ;;
     --keys) keys=$2; shift 2 ;;
     --no-submit) submit=0; shift ;;
     --timeout) timeout=$2; shift 2 ;;
@@ -40,11 +41,17 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$url" ] || { sed -n 2,18p "$0" >&2; exit 3; }
 [ -n "$site" ] || { site=${url#*://}; site=${site%%/*}; }
+[ -z "$text_file" ] || [ "$via" = text ] || { echo "--text-file requires --via text" >&2; exit 3; }
+if [ "$via" = text ]; then
+  [ -n "$text_file" ] && [ -f "$text_file" ] && [ -r "$text_file" ] || { echo "--via text needs a readable --text-file" >&2; exit 3; }
+  submit=0
+fi
 
 case $via in
   password) approve="Fill & sign in" ;;
   google) approve="Sign in with Google" ;;
   passkey) approve="Use passkey" ;;
+  text) approve="Type text into browser" ;;
   *) echo "unknown --via: $via" >&2; exit 3 ;;
 esac
 
@@ -52,9 +59,9 @@ if [ -n "$click$window_id" ]; then
   [[ $window_id =~ ^[0-9]+$ && $click =~ ^[0-9]+,[0-9]+$ ]] && [ -n "$title" ] || {
     echo "native click needs --window-id ID --click X,Y --title <prefix>" >&2; exit 3;
   }
-  [ "$via" != password ] || { echo "native click needs --via google or passkey; no autofill is performed" >&2; exit 3; }
+  [[ "$via" = google || "$via" = passkey ]] || { echo "native click needs --via google or passkey" >&2; exit 3; }
 fi
-[ "$(uname)" = Darwin ] || exec "$(dirname "$0")/sudo-linux.sh" "$url" "$title" "$site" "$via" "$approve" "$keys" "$submit" "$timeout" "$window_id" "$click"
+[ "$(uname)" = Darwin ] || exec "$(dirname "$0")/sudo-linux.sh" "$url" "$title" "$site" "$via" "$approve" "$keys" "$submit" "$timeout" "$window_id" "$click" "$text_file"
 [ -z "$click" ] || { echo "--click is supported only on Linux X11" >&2; exit 3; }
 
 # chrome_tab find|select: print the title (or URL, if the title is empty) of
@@ -100,7 +107,7 @@ title=$(chrome_tab find)
 
 . "$(dirname "$0")/approve.sh"
 request_approval "$site" "$approve" "$title" "$timeout" || exit 1
-[ "$via" = password ] || { echo "approved: $via"; exit 0; }
+[ "$via" = password ] || [ "$via" = text ] || { echo "approved: $via"; exit 0; }
 
 title=$(chrome_tab select)
 [ -n "$title" ] || { echo "tab closed before approval: $url" >&2; exit 2; }
@@ -117,6 +124,25 @@ front=$(osascript -e 'tell application "Google Chrome" to return (id of active t
 if [ -n "$tab_id" ]; then ok=$([ "${front%% *}" = "$tab_id" ] && echo y)
 else case ${front#* } in "$url"*) ok=y ;; esac; fi
 [ "${ok:-}" = y ] || { echo "front tab is ${front#* }, not the target; sent nothing" >&2; exit 4; }
+
+if [ "$via" = text ]; then
+  # Only the path crosses the CLI. Hammerspoon reads the bytes directly from
+  # the file; the text never enters shell expansion, argv, stdout or clipboard.
+  encoded_path=$(printf %s "$text_file" | base64 | tr -d '\n')
+  sent=$(/opt/homebrew/bin/hs -c "
+if hs.application.frontmostApplication():bundleID() ~= 'com.google.Chrome' then return 'chrome not frontmost' end
+local path = hs.base64.decode('$encoded_path')
+local file = io.open(path, 'rb')
+if not file then return 'text file unavailable' end
+local content = file:read('*a')
+file:close()
+if not content or content == '' then return 'text file empty' end
+hs.eventtap.keyStrokes(content)
+return 'sent'" </dev/null | tail -1)
+  [ "$sent" = sent ] || { echo "$sent; sent nothing" >&2; exit 4; }
+  echo "typed text into: $title"
+  exit 0
+fi
 
 # Hammerspoon posts the keys under its own Accessibility grant (hs.ipc, no TCC
 # prompt for the caller). Each modifier gets its own down/up event like a real

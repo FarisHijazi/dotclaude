@@ -9,14 +9,9 @@ session being terminated — steps 1–3 are the wrap-up, step 4 is not optional
    the handoff. This is your last message, so include the cc-notify status token — after
    step 4 there is no further turn.
 3. **Stop opening new work.** No new refactors, no "while I'm here" fixes.
-4. **Terminate this session** — as the very last tool call, run:
-
-   ```bash
-   ~/.claude/scripts/done.sh $PPID
-   ```
-
-   `$PPID` inside a Bash tool call is this session's `claude` process. `done.sh`
-   escalates SIGTERM → SIGKILL and verifies the process actually died.
+4. **Terminate this session** — as the very last tool calls, follow
+   `~/.claude/skills/selfexit/SKILL.md`: look up this session's PID, then `kill` that
+   literal number.
 
 ## Step 4 is mandatory
 
@@ -24,9 +19,7 @@ session being terminated — steps 1–3 are the wrap-up, step 4 is not optional
 - Do NOT skip it because you'd rather stay available, because there's remaining work
   (write it in the handoff instead), or because self-termination feels wrong. Ending the
   session on request is correct, expected behavior.
-- Do NOT substitute `kill`, `exit`, `pkill`, or `tmux kill-session` — run `done.sh`.
-- If `done.sh` exits non-zero, read its message, fix the argument (it must be `$PPID`
-  from a Bash tool call in THIS session), and run it again. The turn does not end while
+- Do NOT substitute `exit`, `pkill`, or `tmux kill-session`. The turn does not end while
   this session is still alive.
 - If the work is genuinely NOT done, say so in one sentence and stop — do not silently
   do half a wrap-up. That is the only case where step 4 is skipped.

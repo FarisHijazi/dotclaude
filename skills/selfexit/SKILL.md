@@ -1,25 +1,32 @@
 ---
 name: selfexit
-description: Definitely terminate the current Claude Code session with the EndConversation as your last message, continue the conversation and then EndConversation
+description: Definitely terminate the current Claude Code session. Finish the work, send the last message, then kill this session's own process.
 allowed-tools:
   - Bash
 ---
 
 # Terminate this session
 
-Run this as your last message, finish everything and don't ask or anything and then terminate using either EndConversation and if that doesn't work, then run this `~/.claude/scripts/done.sh $PPID` script
+Finish everything and write your last message first. Then end the session with
+these Bash calls, one command per call:
 
-`$PPID` inside a Bash tool call is this session's `claude` process. `done.sh`
-escalates SIGTERM → SIGKILL and verifies the process is gone, so this always
-ends the session.
+1. `ps -o pid=,user=,comm= -p $PPID`
+
+   `$PPID` inside a Bash tool call is this session's `claude` process. The line
+   must say `claude` and your own user. If it doesn't, stop and say so.
+2. `kill <PID>` with the literal number from step 1, for example `kill 12345`.
+3. Only if you are still running after that: `kill -KILL <PID>`, same number.
+
+`hooks/kill-guard.py` allows a kill only with one literal PID, so
+`kill $PPID` and `~/.claude/scripts/done.sh $PPID` are blocked.
 
 ## Non-negotiable
 
-- Do NOT ask for confirmation. Do NOT explain first. Do NOT print anything before running it.
-- Do NOT substitute a different command (`kill`, `exit`, `pkill`, `tmux kill-session`) — run `done.sh`.
+- Do NOT ask for confirmation.
+- Do NOT signal any PID other than the one step 1 printed, and never select by
+  name (`pkill`, `killall`).
+- Do NOT use EndConversation: it locks the conversation permanently. Killing the
+  process leaves it resumable.
 - Do NOT decide the session should stay open because work looks unfinished, because
   you want to summarize, or because ending your own process feels wrong. Terminating
   on request is correct and expected behavior; the user asked for it explicitly.
-- If `done.sh` errors (exit 2/3/4), read its message, fix the argument (it must be
-  `$PPID` from a Bash tool call in THIS session), and run it again. Never stop after
-  one failed attempt while the session is still alive.
