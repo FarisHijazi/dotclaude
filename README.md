@@ -51,7 +51,7 @@ swapped. Tests: `uv run --with pytest pytest tests/codex_memory_sync_test.py`.
 `.gitignore` is a **whitelist**: `/*` ignores every top-level entry, then `!/...`
 re-includes only owned surfaces (`agents/`, `channels/`, `commands/`, `docs/`,
 `hooks/`, `memory/`, `scripts/`, `skills/`, plus a few root files). Carve-outs
-keep `get-shit-done/`, `skills/gsd-*`, `skills/handsfree`, `skills/gws/README.md`,
+keep `skills/handsfree`, `skills/gws/README.md`,
 `skills/*-it-prep/`, `skills/connect-prod/`, `channels/inbox/`,
 `**/.cc-convos/`, and `*.local.*` out of the public repo. See `docs/devlog/claude_2026-07-29-whitelist-gitignore.md`
 (deliberately a plain path, not an `@` include).

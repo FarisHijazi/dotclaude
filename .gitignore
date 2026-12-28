@@ -47,10 +47,6 @@
 !/agents/quality-control-reviewer.md
 !/agents/service_runner.md
 **/.trash/
-# GSD framework: installed by its updater, not authored here.
-/get-shit-done/
-/gsd-file-manifest.json
-/skills/gsd-*
 /skills/remotion*
 # Symlink into a private local project — never track.
 /skills/handsfree
