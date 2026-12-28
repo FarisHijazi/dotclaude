@@ -1,0 +1,100 @@
+{
+  "name": "dotclaude",
+  "description": "Third-party skills, linked to their upstream repos.",
+  "owner": {
+    "name": "Faris Hijazi",
+    "url": "https://github.com/FarisHijazi"
+  },
+  "plugins": [
+    {
+      "name": "remotion",
+      "description": "Remotion: videos in React",
+      "source": {
+        "source": "github",
+        "repo": "remotion-dev/skills"
+      },
+      "skills": [
+        "./skills/"
+      ]
+    },
+    {
+      "name": "higgsfield",
+      "description": "Higgsfield image and video generation",
+      "source": {
+        "source": "github",
+        "repo": "higgsfield-ai/skills"
+      },
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "motion-design",
+      "description": "Motion design principles",
+      "source": {
+        "source": "github",
+        "repo": "LottieFiles/motion-design-skill"
+      },
+      "skills": [
+        "./skills/motion-design"
+      ]
+    },
+    {
+      "name": "logging-best-practices",
+      "description": "Wide-event logging",
+      "source": {
+        "source": "github",
+        "repo": "boristane/agent-skills"
+      },
+      "skills": [
+        "./skills/logging-best-practices"
+      ]
+    },
+    {
+      "name": "excalidraw-diagram",
+      "description": "Excalidraw diagrams",
+      "source": {
+        "source": "github",
+        "repo": "coleam00/excalidraw-diagram-skill"
+      },
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "find-skills",
+      "description": "Find skills on skills.sh",
+      "source": {
+        "source": "github",
+        "repo": "vercel-labs/skills"
+      },
+      "skills": [
+        "./skills/find-skills"
+      ]
+    },
+    {
+      "name": "grill-me",
+      "description": "Stress-test a plan with questions",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/mattpocock/skills.git",
+        "path": "skills/productivity/grill-me"
+      },
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "hf-cli",
+      "description": "Hugging Face command line",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/huggingface/skills.git",
+        "path": "skills/hf-cli"
+      },
+      "skills": [
+        "./"
+      ]
+    }
+  ]
+}

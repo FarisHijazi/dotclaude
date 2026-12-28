@@ -28,6 +28,7 @@
 !/bun.lock
 
 # --- 3. Directories we own ------------------------------------------------
+!/.claude-plugin/
 !/agents/
 !/bin/
 !/channels/
