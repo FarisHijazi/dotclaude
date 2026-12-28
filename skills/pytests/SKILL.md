@@ -1,6 +1,6 @@
 ---
 name: pytests
-description: Create comprehensive Python test suites with pytest. Supports unit, integration, e2e, and user flow tests. Dual-mode testing for FastAPI (direct code + live API). Uses functional style (no test classes). File naming: <name>_test.py.
+description: "Create comprehensive Python test suites with pytest. Supports unit, integration, e2e, and user flow tests. Dual-mode testing for FastAPI (direct code + live API). Uses functional style (no test classes). File naming: <name>_test.py."
 ---
 
 # Python Testing Skill
@@ -10,6 +10,7 @@ Create well-structured, comprehensive Python test suites following best practice
 ## When to Use
 
 Use this skill when:
+
 - Setting up a test suite for a Python project
 - Adding tests to an existing codebase
 - Creating tests for FastAPI/web applications
@@ -35,7 +36,7 @@ Use this skill when:
 
 ## Directory Structure
 
-```
+```text
 project/
 ├── src/
 │   └── myapp/
@@ -94,6 +95,7 @@ dev = [
 ```
 
 Install:
+
 ```bash
 uv sync --extra dev
 ```
@@ -107,6 +109,7 @@ Use template: [templates/pytest.ini](templates/pytest.ini)
 Use template: [templates/conftest.py](templates/conftest.py)
 
 Key features:
+
 - Dual-mode client fixture (direct vs live API)
 - Database fixtures with automatic cleanup
 - Environment variable fixtures
@@ -117,6 +120,7 @@ Key features:
 Follow naming: `<descriptive_name>_test.py`
 
 Examples:
+
 - `auth_test.py` (not `test_auth.py`)
 - `user_service_test.py`
 - `checkout_flow_test.py`
@@ -126,6 +130,7 @@ Examples:
 The skill supports two testing modes for FastAPI applications:
 
 ### Mode 1: Direct Testing (Default)
+
 Tests against the application directly using ASGI transport. Fast, no server needed.
 
 ```python
@@ -138,6 +143,7 @@ def client(app):
 ```
 
 ### Mode 2: Live Server Testing
+
 Tests against a running server. Set `TEST_SERVER_URL` environment variable.
 
 ```bash

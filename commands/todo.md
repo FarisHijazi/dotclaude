@@ -1,5 +1,5 @@
 ---
-argument-hint: [--dry] [substring | N]
+argument-hint: "[--dry] [substring | N]"
 description: Triage open items in the TODO file (inbox) and route each to inline / subagent / new tcc session; tick back into the file
 ---
 
