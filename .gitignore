@@ -41,6 +41,12 @@
 !/tests/
 
 # --- 4. Carve-outs inside the directories above ---------------------------
+# Model agents are generated per machine by the account launcher ("<model> via cc-proxy").
+/agents/*
+!/agents/mythos.md
+!/agents/quality-control-reviewer.md
+!/agents/service_runner.md
+**/.trash/
 # GSD framework: installed by its updater, not authored here.
 /get-shit-done/
 /gsd-file-manifest.json

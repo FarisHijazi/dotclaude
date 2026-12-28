@@ -114,6 +114,19 @@ _claude_resume_cd() {
 }
 
 cc() {
+  if [ -n "${REX_BLOCK:-}" ] && [ -z "${RCC_ACTIVE:-}" ] && command -v rcc >/dev/null 2>&1; then
+    local _cc_print=0 _cc_a
+    for _cc_a in "$@"; do
+      case "$_cc_a" in
+      -p | --print | --print=*) _cc_print=1; break ;;
+      --) break ;;
+      esac
+    done
+    if [ "$_cc_print" -eq 0 ]; then
+      rcc "$@"
+      return $?
+    fi
+  fi
   _claude_argv "$@"
   local id
   id="$(_claude_resume_id "${CLAUDE_ARGV[@]}")"
@@ -123,33 +136,22 @@ cc() {
   )
 }
 
-# `claude` sessions go through the account proxy too (claude-accounts passes
-# the proxy URL in its own --settings; ~/.claude/settings.json carries none).
-# `command claude` is plain Claude on this machine's own login. Management
-# subcommands go straight to the binary: the router appends --chrome and
-# --mcp-config, which turns `claude plugin list` into a chat prompt. Inside a
-# Claude Code session (CLAUDECODE set) the Bash tool keeps the real binary.
-claude() {
-  if [ -n "${CLAUDECODE:-}" ]; then
-    command claude "$@"
-    return
+# ccon <part of an account name> [claude args] — start, or with -c / -r continue,
+# a chat under another saved account: cc inside Rex, tcc elsewhere. No name, or
+# one that does not match exactly one account, lists the accounts.
+ccon() {
+  local map="${CC_PROXY_ACCOUNTS:-$HOME/.config/claude-codex/accounts.json}" names match
+  names="$(jq -r '.accounts | keys[]' "$map")" || return 1
+  match="$(printf '%s\n' "$names" | grep -F -- "${1:-}")"
+  if [ -z "${1:-}" ] || [ -z "$match" ] || [ "$(printf '%s\n' "$match" | wc -l)" -ne 1 ]; then
+    printf 'usage: ccon <part of an account name> [claude args]\naccounts:\n%s\n' "$names" >&2
+    return 2
   fi
-  case "${1:-}" in
-  agents | attach | auth | auto-mode | doctor | gateway | import | install | logs | mcp | \
-    plugin | plugins | purge | respawn | rm | setup-token | stop | kill | ultrareview | \
-    update | upgrade)
-    command claude "$@"
-    ;;
-  *)
-    local id
-    id="$(_claude_resume_id "$@")"
-    (
-      [ -z "$id" ] || _claude_resume_cd "$id" || exit 1
-      claude-accounts -- "$@"
-    )
-    ;;
-  esac
+  shift
+  local -x TCC_MAIN_ACCOUNT="$match"
+  if [ -n "${REX_BLOCK:-}" ]; then cc "$@"; else tcc "$@"; fi
 }
+
 alias ccf=claude-flow
 
 # Convert 256-color code to hex (for VSCode integration)
@@ -333,6 +335,7 @@ _tagent() {
 # agent verbatim.
 tcodex() { _tagent tcodex codex --dangerously-bypass-approvals-and-sandbox "$@"; }
 topencode() { _tagent topencode opencode --auto "$@"; }
+tagy() { _tagent tagy agy --dangerously-skip-permissions "$@"; }
 
 # tcca — attach to a tmux session living in the current directory (by its panes'
 # path, like tls: tcc sessions are renamed after their Claude title, so the name
