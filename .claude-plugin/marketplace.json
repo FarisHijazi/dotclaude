@@ -73,18 +73,6 @@
       ]
     },
     {
-      "name": "grill-me",
-      "description": "Stress-test a plan with questions",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/mattpocock/skills.git",
-        "path": "skills/productivity/grill-me"
-      },
-      "skills": [
-        "./"
-      ]
-    },
-    {
       "name": "hf-cli",
       "description": "Hugging Face command line",
       "source": {
