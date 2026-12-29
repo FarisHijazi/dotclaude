@@ -56,6 +56,10 @@
 /skills/synced/
 # Local account-setup notes (real profile names); public skill is SKILL.md only.
 /skills/gws/README.md
+# Installed by other tools as links into ~/.agents/skills, and local eval output.
+/skills/agent-reach
+/skills/doomscroll-video
+/skills/*-workspace/
 /skills/*-it-prep/
 # Work skills a private marketplace owns (work-b@farishijazi-private). They name
 # internal hosts and repositories, and this repo is public — see README.

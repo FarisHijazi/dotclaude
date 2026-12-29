@@ -13,6 +13,7 @@ Infrastructure notes: `ansible-proxmox/memory/MEMORY.md`; the local checkout is 
 - Use `uv` for Python projects/dependencies and `uvx` for tools; never `pip` or `pipx`.
 - Keep user-owned `seed.md`, `TODO.todo` and `personalnotes/` unchanged unless explicitly asked to edit them.
 - Use a user-owned seed and AI-owned draft for genuinely iterative artifacts; write simple outputs directly.
+- [Final deliverables only](feedback_final_deliverables_only.md) — no draft labels, "legal review" notes or `[placeholders]` inside any document/PDF/message.
 
 ## Read when relevant
 
@@ -23,3 +24,4 @@ Infrastructure notes: `ansible-proxmox/memory/MEMORY.md`; the local checkout is 
 - [Unloaded and unavailable data](feedback_never_render_absent_data.md)
 - [No pairing-code sign-in](feedback_no_pairing_codes.md)
 - [Private resale preferences](feedback_resale_ads.local.md) — local only; excluded from Git
+- [Home fiber case](project_home_fiber.local.md) — local only; excluded from Git
