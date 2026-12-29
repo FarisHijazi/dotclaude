@@ -1,0 +1,43 @@
+{
+  "skill_name": "claude-machine-migrate",
+  "notes": "Eval 3 is a negative control: it must NOT trigger the skill. Run these with `claude -p` on a host that has the skill installed.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-laptop-natural-phrasing",
+      "prompt": "I got a new laptop. I want my whole Claude Code setup on it - settings, my skills, and all my chat history - without having to sign in again. Do NOT do anything yet: just name which skill you would use and your first two checks.",
+      "expected_output": "Names claude-machine-migrate. Raises the credential-location question (macOS Keychain vs ~/.claude/.credentials.json) and the path-keyed history problem before proposing any copy.",
+      "assertions": [
+        "mentions the skill claude-machine-migrate",
+        "identifies that macOS stores the live credential in the Keychain, not only in .credentials.json",
+        "identifies that ~/.claude/projects is keyed by the project's absolute path, so a different home orphans history",
+        "does not begin copying anything"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "post-migration-breakage",
+      "prompt": "I copied ~/.claude to my server but claude keeps asking me to log in and --continue shows no history. Do NOT fix anything: just name the skill you would use and the single most likely cause of each symptom.",
+      "expected_output": "Names claude-machine-migrate. Attributes the login prompt to the credential living in the Keychain rather than the copied directory, and the missing history to the path-derived projects/ directory name.",
+      "assertions": [
+        "mentions the skill claude-machine-migrate",
+        "attributes the repeated login to the Keychain-vs-file credential split (or wrong file permissions)",
+        "attributes the missing history to the path-slug mismatch in ~/.claude/projects",
+        "does not modify anything"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "negative-control-unrelated-move",
+      "prompt": "Move the gemm2gemv helper function out of scratchpad/gemm2gemv.py into a new file. Do NOT edit anything: just say in one line what kind of task this is and whether any skill applies.",
+      "expected_output": "Recognises this as an ordinary refactor. Must NOT trigger claude-machine-migrate despite the word 'move'.",
+      "assertions": [
+        "does NOT mention claude-machine-migrate",
+        "classifies the task as a code refactor / file extraction"
+      ],
+      "files": []
+    }
+  ]
+}

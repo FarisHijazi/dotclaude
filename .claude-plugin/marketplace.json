@@ -83,6 +83,30 @@
       "skills": [
         "./"
       ]
+    },
+    {
+      "name": "codebase-onboarding",
+      "description": "Guide to an unfamiliar codebase",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/affaan-m/ECC.git",
+        "path": "skills/codebase-onboarding"
+      },
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "onboarding",
+      "description": "New-hire onboarding checklist",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/knowledge-work-plugins.git",
+        "path": "human-resources/skills/onboarding"
+      },
+      "skills": [
+        "./"
+      ]
     }
   ]
 }

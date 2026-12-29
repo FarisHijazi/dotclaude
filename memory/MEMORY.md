@@ -25,3 +25,4 @@ Infrastructure notes: `ansible-proxmox/memory/MEMORY.md`; the local checkout is 
 - [No pairing-code sign-in](feedback_no_pairing_codes.md)
 - [Private resale preferences](feedback_resale_ads.local.md) — local only; excluded from Git
 - [Home fiber case](project_home_fiber.local.md) — local only; excluded from Git
+- [Arabic voice verdicts](arabic-voice-verdicts.md) — 2026-11-25: Abdullah = THE Saudi Najdi voice (raw text, no tashkeel, [Najdi accent]); Ali, Raed, Jeddawi, Fahad not wanted; Khaled = formal fusha

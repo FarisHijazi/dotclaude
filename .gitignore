@@ -59,6 +59,7 @@
 # Installed by other tools as links into ~/.agents/skills, and local eval output.
 /skills/agent-reach
 /skills/doomscroll-video
+/skills/higgsfield-web-api
 /skills/*-workspace/
 /skills/*-it-prep/
 # Work skills a private marketplace owns (work-b@farishijazi-private). They name

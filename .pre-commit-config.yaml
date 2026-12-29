@@ -86,7 +86,7 @@ repos:
       - id: codespell
         args:
           - --skip=*.lock,*.json,plugins/,node_modules/,*.db,bun.lock
-          - --ignore-words-list=iam,ser,nd,te,totalin
+          - --ignore-words-list=iam,ser,nd,te,totalin,raed,fusha
         # Same rationale as the markdownlint exclude: vendored upstream docs.
         exclude: '^(commands/remotion-|skills/excalidraw-diagram/)'
 
